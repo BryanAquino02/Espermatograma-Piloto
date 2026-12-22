@@ -1,9 +1,10 @@
 // QR con video por informe. Cargar DESPUÉS de espermatograma_v21_piloto.js
 (function () {
-  const RUTA_SUBIDA = '/videos'; // el servidor debe responder { "url": "..." }
+  const RUTA_SUBIDA = '/api/videos';
 
   const campo = document.createElement('div');
   campo.className = 'field field-span-6';
+  campo.style.gridColumn = '1 / -1';
   campo.innerHTML =
     '<label for="p-video-file">Video de la muestra (MP4)</label>' +
     '<input id="p-video-file" type="file" accept="video/mp4">' +
@@ -40,16 +41,14 @@
 
     boton.disabled = true;
     estado.textContent = 'Subiendo…';
-    const datos = new FormData();
-    datos.append('video', file);
     try {
-      const r = await fetch(RUTA_SUBIDA, { method: 'POST', body: datos });
+      const r = await fetch(RUTA_SUBIDA, { method: 'POST' });
       if (!r.ok) throw new Error(r.status);
       const res = await r.json();
+      const s = await fetch(res.subida, { method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: file });
+      if (!s.ok) throw new Error(s.status);
       if (mio !== turno) return;
-      if (!res.url) throw new Error('sin url');
       const url = new URL(res.url, location.origin).href;
-      if (!url.startsWith('https://')) throw new Error('sin https');
       new QRCode(bloque.firstChild, { text: url, width: 90, height: 90 });
       bloque.style.display = 'flex';
       estado.textContent = 'Video listo';
