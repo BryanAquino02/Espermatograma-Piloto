@@ -1,10 +1,10 @@
 // middleware.js — Login por sede con pantalla propia (login.html)
 //
 // Usuario:    CODIGO_SEDE-NN   (ej. SI-01 = San Isidro, operador 01)
-// Contraseña: la de la sede     (ej. SANISIDRO2026)
+// Contraseña: la de la sede
 //
 // Variables de entorno en Vercel (Settings → Environment Variables):
-//   SEDES_PASSWORDS  → {"SI":"SANISIDRO2026","LO":"LOSOLIVOS2026", ...}
+//   SEDES_PASSWORDS  → JSON con la contraseña de cada sede
 //   SESSION_SECRET   → texto largo al azar (sirve para firmar la sesión)
 // Después de cambiarlas, hacer Redeploy.
 
@@ -75,6 +75,9 @@ export default async function middleware(request) {
 
   const { pathname } = new URL(request.url);
   const sesion = leerCookie(request, COOKIE_SESION);
+
+  // Ruta del QR: el paciente no tiene cuenta
+  if (pathname === '/api/v') return next();
 
   // 1) Envío del formulario de login
   if (pathname === '/login') {
