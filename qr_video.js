@@ -8,8 +8,8 @@
   const MAX_MB = 25;
   const SPERMIA = 'http://localhost:8600';
   const ANCHO_ORIGINAL = 3000;   // desde este ancho es la grabación 4K del microscopio
-  // Referencias OMS 2021 del informe (el recuento total no tiene una en su tabla)
-  const REFERENCIAS = { concentracion: 16, volumen: 1.4, motilidad: 42, progresiva: 30, vitalidad: 54, morfologia: 4 };
+  // Referencias OMS 2021 (la del recuento total, 39, no figura en la tabla impresa del informe)
+  const REFERENCIAS = { concentracion: 16, volumen: 1.4, total: 39, motilidad: 42, progresiva: 30, vitalidad: 54, morfologia: 4 };
   // De dónde sale el texto de cada valor: el mismo que muestra el informe
   const CELDAS = { concentracion: 'out-b', total: 'out-aa', motilidad: 'out-motTotal', progresiva: 'out-bb',
                    vitalidad: 'out-amp', morfologia: 'out-at' };
