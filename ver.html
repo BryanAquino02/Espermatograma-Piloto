@@ -374,7 +374,7 @@
       tarjeta.append(crear('div', 'rotulo', 'Usted tiene'), linea, barra,
         crear('div', 'referencia', 'Referencia OMS 2021: 16 millones/mL o más. Su valor está ' +
           (c.bajo ? 'por debajo de la referencia.' : 'dentro de la referencia.')),
-        crear('div', 'corto ' + (c.bajo ? 'bajo' : 'dentro'), (c.bajo ? 'Bajo la referencia' : 'En referencia') + ' (16 o más)'));
+        crear('div', 'corto ' + (c.bajo ? 'bajo' : 'dentro'), (c.bajo ? 'Bajo el rango' : 'En rango') + ' (16 o más)'));
       caja.append(tarjeta);
     }
 
@@ -388,7 +388,7 @@
       der.append(crear('div', 'valor', x.v + ' ' + unidad));
       if (referencia) {
         izq.append(crear('div', 'referencia', referencia));
-        der.append(crear('div', x.bajo ? 'bajo' : 'dentro', x.bajo ? 'Bajo la referencia' : 'En referencia'));
+        der.append(crear('div', x.bajo ? 'bajo' : 'dentro', x.bajo ? 'Bajo el rango' : 'En rango'));
       }
       fila.append(izq, der);
       caja.append(fila);
