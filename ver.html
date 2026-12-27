@@ -190,7 +190,22 @@
       if (!pistas.has(o.id)) pistas.set(o.id, []);
       pistas.get(o.id)[n] = [o.x + o.w / 2, o.y + o.h / 2];
     }));
+    pistas.forEach((pista, id) => pistas.set(id, suavizar(pista)));
     dibujar(ultimo);
+  }
+
+  // Solo para el dibujo: cada punto se promedia con sus vecinos (±2 frames), pesando más el central
+  function suavizar(pista) {
+    return pista.map((_, i) => {
+      let x = 0, y = 0, total = 0;
+      for (let d = -2; d <= 2; d++) {
+        const q = pista[i + d];
+        if (!q) continue;
+        const peso = 3 - Math.abs(d);
+        x += q[0] * peso; y += q[1] * peso; total += peso;
+      }
+      return [x / total, y / total];
+    });
   }
 
   function dibujar(segundos) {
@@ -208,13 +223,23 @@
     ctx.setTransform(k, 0, 0, k, 0, 0);     // se dibuja en las coordenadas de tracks.json
     // grosor constante en pantalla, sea cual sea el tamaño del celular o el acercamiento
     ctx.lineWidth = datos.width / visible;
+    ctx.lineJoin = ctx.lineCap = 'round';
     for (const o of datos.frames[n]) {
       ctx.strokeStyle = 'hsl(' + (o.id * 137 % 360) + ' 90% 55%)';
       if (cajas) ctx.strokeRect(o.x, o.y, o.w, o.h);
       if (recorrido) {
         const pista = pistas.get(o.id);
+        const puntos = [];
+        for (let i = Math.max(0, n - COLA); i < n; i++) if (pista[i]) puntos.push(pista[i]);
+        puntos.push([o.x + o.w / 2, o.y + o.h / 2]);    // termina en el centro de la célula que se ve
+        // curvas entre los puntos medios, sin esquinas
         ctx.beginPath();
-        for (let i = Math.max(0, n - COLA); i <= n; i++) if (pista[i]) ctx.lineTo(pista[i][0], pista[i][1]);
+        ctx.moveTo(puntos[0][0], puntos[0][1]);
+        for (let i = 1; i < puntos.length - 1; i++) {
+          const [ax, ay] = puntos[i], [bx, by] = puntos[i + 1];
+          ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+        }
+        ctx.lineTo(puntos[puntos.length - 1][0], puntos[puntos.length - 1][1]);
         ctx.stroke();
       }
     }
