@@ -47,8 +47,49 @@
   let urlLocal = null;
   let idPublicado = null;   // id del QR visible: con él se guardan los resultados
 
+  // Animación mientras Sperm.ia procesa: puntos de colores que avanzan en diagonal
+  const estilo = document.createElement('style');
+  estilo.textContent =
+    '.carga{position:relative;height:150px;margin-top:8px;border-radius:14px;overflow:hidden;background:#111113;}' +
+    '.carga canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(1.2px);}' +
+    '.carga div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+    'gap:4px;padding:0 12px;text-align:center;color:#fff;text-shadow:0 1px 8px #000;}' +
+    '.carga strong{font-size:15px;}.carga span{font-size:12px;color:#c9c9ce;}' +
+    '@media print{.carga{display:none;}}';
+  document.head.appendChild(estilo);
+
+  function animacionCarga() {
+    const caja = document.createElement('div');
+    caja.className = 'carga';
+    caja.setAttribute('role', 'status');
+    caja.innerHTML = '<canvas></canvas><div><strong>Sperm.ia está procesando el video…</strong><span></span></div>';
+    estado.after(caja);
+    const lienzo = caja.querySelector('canvas'), g = lienzo.getContext('2d');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function pintar(ms) {
+      if (!caja.isConnected) return;               // al quitar la caja, la animación termina sola
+      const ancho = lienzo.width = (lienzo.clientWidth || 560) * 2;
+      const alto = lienzo.height = 300;
+      const t = (ms || 0) / 1000;
+      for (let j = 0, y = 6; y < alto; j++, y += 13) {
+        for (let x = (j % 2) * 8; x < ancho; x += 15) {
+          const banda = y + x * 0.2 - (alto / 2 + ancho * 0.1) + 55 * Math.sin(x / 190 - t * 1.1) + 25 * Math.sin(x / 70 + t * 0.7);
+          const a = Math.exp(-(banda * banda) / (2 * 85 * 85));
+          const tono = (x * 0.22 - y * 0.3 + 60 * Math.sin((x + y) / 170 + t * 0.5) + t * 28) % 360;
+          g.fillStyle = 'hsla(' + tono + ',45%,64%,' + (0.07 + a * 0.75) + ')';
+          g.beginPath();
+          g.arc(x, y, 1.6 + 2.8 * a, 0, 7);
+          g.fill();
+        }
+      }
+      if (!quieto) requestAnimationFrame(pintar);
+    })(0);
+    return caja;
+  }
+
   function limpiarQR() {
     turno++;
+    document.querySelectorAll('.carga').forEach(x => x.remove());
     idPublicado = null;
     listo = null;
     bloque.style.display = 'none';
@@ -100,8 +141,10 @@
     if (!salud || !salud.ok) throw new Error(sinServicio);
 
     const inicio = Date.now();
+    estado.textContent = '';
+    const carga = animacionCarga();
     const avisar = () => {
-      if (mio === turno) estado.textContent = `Sperm.ia está procesando el video… ${Math.round((Date.now() - inicio) / 1000)} s (puede tardar 1 minuto)`;
+      carga.querySelector('span').textContent = `${Math.round((Date.now() - inicio) / 1000)} s · puede tardar 1 minuto`;
     };
     avisar();
     const reloj = setInterval(avisar, 1000);
@@ -117,6 +160,7 @@
       };
     } finally {
       clearInterval(reloj);
+      carga.remove();
     }
   }
 
