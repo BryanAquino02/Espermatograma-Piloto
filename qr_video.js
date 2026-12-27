@@ -14,17 +14,57 @@
   const CELDAS = { concentracion: 'out-b', total: 'out-aa', motilidad: 'out-motTotal', progresiva: 'out-bb',
                    vitalidad: 'out-amp', morfologia: 'out-at' };
 
+  const hoja = document.createElement('style');
+  hoja.textContent = `
+    #tarjeta-video{background:#fff;border-radius:22px;padding:22px;margin-top:8px;color:#1d1d1f;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.08);}
+    #tarjeta-video [hidden]{display:none !important;}
+    #tarjeta-video .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;}
+    #tarjeta-video h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;text-transform:none;}
+    #video-estado{display:block;margin-top:4px;font-size:13px;color:#6e6e73;}
+    #video-estado:empty::before{content:'Adjunte la grabación del microscopio (MP4).';}
+    #tarjeta-video .ok{flex:none;background:#e7f6ec;color:#1b7f3b;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;}
+    #tarjeta-video input[type=file].oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+    #tarjeta-video button{font:600 13px system-ui,"Segoe UI",sans-serif;border:0;cursor:pointer;text-transform:none;letter-spacing:0;}
+    #tarjeta-video .zona{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:34px 16px;
+      border:1.5px dashed #c7c7cc;border-radius:16px;background:#f5f5f7;color:#1d1d1f;}
+    #tarjeta-video .zona span{font-weight:400;color:#6e6e73;}
+    #tarjeta-video .zona.encima{border-color:#0a5bd8;background:#eaf1fd;}
+    #tarjeta-video .cuerpo{display:flex;flex-direction:column;gap:14px;}
+    #video-previa{display:none;border-radius:16px;overflow:hidden;background:#1f1f1f;line-height:0;}
+    #tarjeta-video .lado{display:flex;align-items:center;gap:16px;
+      background:#f5f5f7;border-radius:16px;padding:12px 16px;font-size:13px;color:#6e6e73;}
+    #tarjeta-video .lado b{display:block;margin-bottom:2px;font-size:15px;color:#1d1d1f;}
+    #tarjeta-video .qr-pantalla{background:#fff;border-radius:12px;padding:10px;line-height:0;}
+    #tarjeta-video .barra-archivo{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;background:#f5f5f7;border-radius:14px;font-size:13px;}
+    #tarjeta-video .barra-archivo span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    #tarjeta-video .azul{background:#0a5bd8;color:#fff;border-radius:999px;padding:9px 16px;}
+    #btn-crear-qr{margin-top:12px;}
+    #tarjeta-video details{margin-top:12px;text-align:right;font-size:12.5px;}
+    #tarjeta-video summary{cursor:pointer;color:#0a5bd8;list-style:none;}
+    #tarjeta-video details label{display:block;margin:8px 0 4px;text-align:left;color:#6e6e73;text-transform:none;letter-spacing:0;}
+    #p-tracks-file{display:block;width:100%;text-align:left;}
+  `;
+  document.head.appendChild(hoja);
+
   const campo = document.createElement('div');
-  campo.className = 'field field-span-6';
+  campo.className = 'field-span-6';
   campo.style.gridColumn = '1 / -1';
   campo.innerHTML =
-    '<label for="p-video-file">Video de la muestra (grabación del microscopio, MP4)</label>' +
-    '<input id="p-video-file" type="file" accept="video/mp4">' +
-    '<label for="p-tracks-file" style="margin-top:8px;">Capas (JSON, solo para subida manual)</label>' +
-    '<input id="p-tracks-file" type="file" accept=".json,application/json">' +
-    '<small id="video-estado" role="status" style="display:block; margin-top:6px;"></small>' +
-    '<div id="video-previa" style="display:none; margin-top:8px; padding:10px; border-radius:10px; background:#1f1f1f;"></div>' +
-    '<button type="button" id="btn-crear-qr" class="primary" style="display:none; margin-top:8px;">Subir y crear QR</button>';
+    '<div id="tarjeta-video">' +
+      '<div class="cab"><div><h3>Video de la muestra</h3><small id="video-estado" role="status"></small></div>' +
+        '<span class="ok" hidden>✓ QR listo</span></div>' +
+      '<input id="p-video-file" class="oculto" type="file" accept="video/mp4" tabindex="-1" aria-hidden="true">' +
+      '<button type="button" class="zona">Arrastre aquí la grabación<span>o haga clic para elegirla (MP4)</span></button>' +
+      '<div id="video-carga"></div>' +
+      '<div class="cuerpo"><div id="video-previa"></div>' +
+        '<div class="lado" hidden><div class="qr-pantalla"></div><div><b>Escanee para ver</b>Así lo verá el paciente en su celular.</div></div></div>' +
+      '<div class="barra-archivo" hidden><span></span><button type="button" class="azul cambiar">Cambiar video</button></div>' +
+      '<button type="button" id="btn-crear-qr" class="azul" style="display:none;">Subir y crear QR</button>' +
+      '<details><summary>Subida manual ›</summary>' +
+        '<label for="p-tracks-file">Capas (JSON), junto con el MP4 descargado de Sperm.ia</label>' +
+        '<input id="p-tracks-file" type="file" accept=".json,application/json"></details>' +
+    '</div>';
   const fila = document.createElement('div');
   fila.className = 'field-row';
   fila.appendChild(campo);
@@ -42,6 +82,18 @@
   const previa = document.getElementById('video-previa');
   const crear = document.getElementById('btn-crear-qr');
   const boton = document.getElementById('btn-print');
+  const tarjeta = document.getElementById('tarjeta-video');
+  const parte = sel => tarjeta.querySelector(sel);
+  const zona = parte('.zona'), lado = parte('.lado'), qrPantalla = parte('.qr-pantalla'), barra = parte('.barra-archivo');
+
+  // qué partes de la tarjeta se ven en cada momento
+  function ordenar() {
+    const archivo = input.files[0];
+    zona.hidden = !!archivo;
+    barra.hidden = !archivo;
+    barra.firstChild.textContent = archivo ? archivo.name : '';
+    parte('.ok').hidden = lado.hidden = !idPublicado;
+  }
   let turno = 0;        // descarta revisiones y subidas de una muestra anterior
   let listo = null;     // { video: File, capas: string | null } ya revisados
   let urlLocal = null;
@@ -65,7 +117,7 @@
     caja.className = 'carga';
     caja.setAttribute('role', 'status');
     caja.innerHTML = '<canvas></canvas><div><strong>Sperm.ia está procesando el video…</strong><span></span></div>';
-    estado.after(caja);
+    document.getElementById('video-carga').appendChild(caja);
     const lienzo = caja.querySelector('canvas'), g = lienzo.getContext('2d');
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const arranque = Math.random() * 126;          // cada vez empieza en otro punto del ciclo de ~2 minutos
@@ -118,6 +170,8 @@
     urlLocal = null;
     estado.textContent = '';
     boton.disabled = false;
+    qrPantalla.innerHTML = '';
+    ordenar();
   }
 
   function leerVideo(url) {
@@ -226,7 +280,8 @@
       const marco = document.createElement('iframe');
       marco.title = 'Vista previa de lo que verá el paciente';
       marco.style.cssText = 'display:block; width:100%; border:0;';
-      const ajustar = () => { marco.style.height = Math.round(marco.clientWidth * v.alto / v.ancho + 70) + 'px'; };
+      // la altura sigue al ancho, que cambia cuando aparece el QR al costado
+      const ajustar = () => { marco.style.height = Math.round(marco.clientWidth * v.alto / v.ancho) + 'px'; };
       const alListo = e => {
         if (e.source !== marco.contentWindow || e.origin !== location.origin || e.data !== 'visor-listo') return;
         window.removeEventListener('message', alListo);
@@ -237,6 +292,7 @@
       previa.appendChild(marco);
       previa.style.display = 'block';
       ajustar();
+      new ResizeObserver(ajustar).observe(previa);
 
       listo = { video: file, capas: capas && JSON.stringify(capas) };
       crear.style.display = '';
@@ -278,6 +334,8 @@
       bloque.style.display = 'flex';
       crear.style.display = 'none';
       idPublicado = new URL(url).searchParams.get('id');
+      new QRCode(qrPantalla, { text: url, width: 104, height: 104, correctLevel: QRCode.CorrectLevel.M });
+      ordenar();
       estado.textContent = 'QR listo. Los resultados se publican al imprimir o guardar el PDF.';
     } catch (e) {
       if (mio !== turno) return;
@@ -318,6 +376,20 @@
   });
 
   input.addEventListener('change', revisar);
+  zona.addEventListener('click', () => input.click());
+  parte('.cambiar').addEventListener('click', () => input.click());
+  // arrastrar y soltar la grabación sobre la tarjeta
+  ['dragenter', 'dragover'].forEach(n => tarjeta.addEventListener(n, e => { e.preventDefault(); zona.classList.add('encima'); }));
+  ['dragleave', 'drop'].forEach(n => tarjeta.addEventListener(n, () => zona.classList.remove('encima')));
+  tarjeta.addEventListener('drop', e => {
+    e.preventDefault();
+    const video = [...e.dataTransfer.files].find(f => /\.mp4$/i.test(f.name));
+    if (!video) return;
+    const lista = new DataTransfer();
+    lista.items.add(video);
+    input.files = lista.files;
+    revisar();
+  });
   inputCapas.addEventListener('change', revisar);
 
   // "Nueva muestra" también borra el video, las capas y el QR

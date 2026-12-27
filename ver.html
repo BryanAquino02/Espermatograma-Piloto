@@ -56,13 +56,13 @@
     top:calc(18px + env(safe-area-inset-top)); left:calc(24px + env(safe-area-inset-left)); filter:drop-shadow(0 0 3px #000); }
   .completa .sello{ display:block; }
   /* Vidrio esmerilado (estilo iOS) para los controles de pantalla completa */
-  .completa .botones button, .completa .vista button, .completa #conc{
+  .completa .botones button, .completa .vista button, .completa #conc, .previa .botones button{
     background:linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(30,30,36,.28);
     -webkit-backdrop-filter:blur(16px) saturate(180%); backdrop-filter:blur(16px) saturate(180%);
     border:1px solid rgba(255,255,255,.28); color:#fff;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 6px 20px rgba(0,0,0,.35); }
-  .completa .botones button{ border-radius:999px; }
-  .completa .botones button[aria-pressed="true"]{ color:#111; font-weight:600; border-color:rgba(255,255,255,.5);
+  .completa .botones button, .previa .botones button{ border-radius:999px; }
+  .completa .botones button[aria-pressed="true"], .previa .botones button[aria-pressed="true"]{ color:#111; font-weight:600; border-color:rgba(255,255,255,.5);
     background:linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.36)); }
   .completa .vista button{ width:38px; min-height:38px; border-radius:50%; }
   .completa #conc{ border-radius:24px; padding:12px 14px 2px; color:#eee; }
@@ -127,6 +127,9 @@
     .con-datos.todo .corto{ display:none; }
   }
   .previa main{ padding:0; width:100%; max-width:none; }
+  .previa #reproductor{ position:relative; }
+  .previa .botones{ position:absolute; left:0; right:0; bottom:10px; z-index:1; margin:0; justify-content:center; }
+  .previa .botones button{ min-height:36px; }
   .previa .marca, .previa h1, .previa .nota, .previa .firma{ display:none; }
 </style>
 </head>
