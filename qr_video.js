@@ -47,14 +47,16 @@
   let urlLocal = null;
   let idPublicado = null;   // id del QR visible: con él se guardan los resultados
 
-  // Animación mientras Sperm.ia procesa: puntos de colores que avanzan en diagonal
+  // Animación mientras Sperm.ia procesa: banda de luz de puntos que va de lado a lado
   const estilo = document.createElement('style');
   estilo.textContent =
-    '.carga{position:relative;height:150px;margin-top:8px;border-radius:14px;overflow:hidden;background:#111113;}' +
-    '.carga canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(1.2px);}' +
+    '.carga{position:relative;height:260px;margin-top:8px;border-radius:14px;overflow:hidden;background:#141416;}' +
+    '.carga canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(.8px) saturate(1.1);}' +
     '.carga div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;' +
     'gap:4px;padding:0 12px;text-align:center;color:#fff;text-shadow:0 1px 8px #000;}' +
     '.carga strong{font-size:15px;}.carga span{font-size:12px;color:#c9c9ce;}' +
+    '.carga::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 36px 10px rgba(20,20,22,.85);}' +
+    '.carga div{z-index:1;}' +
     '@media print{.carga{display:none;}}';
   document.head.appendChild(estilo);
 
@@ -66,20 +68,35 @@
     estado.after(caja);
     const lienzo = caja.querySelector('canvas'), g = lienzo.getContext('2d');
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const arranque = Math.random() * 126;          // cada vez empieza en otro punto del ciclo de ~2 minutos
+    // tres capas de color apenas desplazadas: al centro se ven grises y en los bordes aparece el color
+    const capas = [{ rgb: '235,95,110', fase: 0 }, { rgb: '85,215,125', fase: 2.09 }, { rgb: '95,125,255', fase: 4.19 }];
     (function pintar(ms) {
       if (!caja.isConnected) return;               // al quitar la caja, la animación termina sola
-      const ancho = lienzo.width = (lienzo.clientWidth || 560) * 2;
-      const alto = lienzo.height = 300;
-      const t = (ms || 0) / 1000;
-      for (let j = 0, y = 6; y < alto; j++, y += 13) {
-        for (let x = (j % 2) * 8; x < ancho; x += 15) {
-          const banda = y + x * 0.2 - (alto / 2 + ancho * 0.1) + 55 * Math.sin(x / 190 - t * 1.1) + 25 * Math.sin(x / 70 + t * 0.7);
-          const a = Math.exp(-(banda * banda) / (2 * 85 * 85));
-          const tono = (x * 0.22 - y * 0.3 + 60 * Math.sin((x + y) / 170 + t * 0.5) + t * 28) % 360;
-          g.fillStyle = 'hsla(' + tono + ',45%,64%,' + (0.07 + a * 0.75) + ')';
-          g.beginPath();
-          g.arc(x, y, 1.6 + 2.8 * a, 0, 7);
-          g.fill();
+      const W = lienzo.width = (lienzo.clientWidth || 560) * 2;
+      const H = lienzo.height = (lienzo.clientHeight || 260) * 2;
+      const t = arranque + (ms || 0) / 1000;
+      // luz en (x, y): una banda ancha y un pliegue más delgado que la acompaña
+      const luz = (x, y) => {
+        const v = y / H;
+        const centro = W * (0.5 + 0.42 * Math.sin(t * 0.75)) + (0.5 - v) * W * 0.55
+          + 95 * Math.sin(v * 4.2 + t * 1.25) + 45 * Math.sin(v * 9 - t * 1.8);
+        const ancho = W * 0.21 * (1 + 0.40 * Math.sin(v * 3.1 - t * 1.1));
+        const otro = W * (0.5 - 0.46 * Math.sin(t * 0.75 + 0.9)) + (v - 0.5) * W * 0.18 + 60 * Math.sin(v * 5.5 - t * 1.4);
+        return Math.min(1, Math.exp(-Math.pow((x - centro) / ancho, 4)) + 0.7 * Math.exp(-Math.pow((x - otro) / (W * 0.11), 2)));
+      };
+      g.globalCompositeOperation = 'lighter';      // los colores se suman como luz
+      for (const capa of capas) {
+        const corrido = 55 * Math.cos(t * 0.8 + capa.fase);
+        for (let j = 0, y = 6; y < H; j++, y += 11) {
+          for (let x = (j % 2) * 7; x < W; x += 13) {
+            const px = x + 4.5 * Math.cos(capa.fase), py = y + 4.5 * Math.sin(capa.fase);
+            const a = luz(px - corrido, py);
+            g.fillStyle = 'rgba(' + capa.rgb + ',' + (0.05 + a * 0.72) + ')';
+            g.beginPath();
+            g.arc(px, py, 1.4 + 2.3 * a, 0, 7);
+            g.fill();
+          }
         }
       }
       if (!quieto) requestAnimationFrame(pintar);
