@@ -16,8 +16,8 @@
   body{ margin:0; background:var(--fondo); color:var(--texto); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.45; }
   main{ max-width:560px; margin:0 auto; padding:20px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left)); }
   .marca{ line-height:0; }
-  .marca img{ height:30px; width:auto; }
-  h1{ font-size:32px; font-weight:700; letter-spacing:-.02em; margin:18px 0 12px; }
+  .marca img{ height:36px; width:auto; }
+  h1{ font-size:21px; font-weight:600; color:var(--suave); letter-spacing:-.01em; margin:18px 0 12px; }
   .cuadro{ position:relative; border-radius:10px; overflow:hidden; background:#000; }
   .contenido{ position:relative; width:100%; flex:none; }
   .cuadro video{ display:block; width:100%; height:auto; min-height:120px; }
@@ -86,7 +86,7 @@
 
   /* Celular horizontal y pantallas anchas: el video usa el alto disponible */
   @media (orientation:landscape){
-    main{ max-width:none; width:min(100%, max(320px, calc((100vh - 118px) * var(--proporcion, 1.7778) + 32px))); padding-top:10px; padding-bottom:10px; }
+    main{ max-width:none; width:min(100%, max(320px, calc((100vh - 124px) * var(--proporcion, 1.7778) + 32px))); padding-top:10px; padding-bottom:10px; }
     h1{ display:none; }
     .marca{ margin-bottom:8px; }
     .nota{ margin-top:10px; }
@@ -318,7 +318,7 @@
     // Vista normal: cuadro (en horizontal, sin pasar del alto de la pantalla) con el centro del video.
     // La vista previa del informe lo muestra entero, para revisar todas las cajas.
     const ancho = cuadro.clientWidth;
-    const tope = window.innerWidth > window.innerHeight ? window.innerHeight - 112 : Infinity;
+    const tope = window.innerWidth > window.innerHeight ? window.innerHeight - 118 : Infinity;
     cuadro.style.height = completa ? '' : (previa ? ancho / prop : Math.min(ancho, tope)) + 'px';
     // el video siempre cubre el cuadro, sin franjas negras
     contenido.style.width = Math.max(cuadro.clientWidth, cuadro.clientHeight * prop) + 'px';
