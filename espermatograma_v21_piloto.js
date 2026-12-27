@@ -489,6 +489,10 @@ function computeAll(){
   const espAnormales = val('m-esp-anormales');
   setOut('out-tzi', (isFinite(espAnormales) && espAnormales > 0 && [h,i,j].some(v => isFinite(v))) ? sum([h,i,j]) / espAnormales : NaN, 2, '');   // (cabeza + pieza + flagelo) / anormales
   
+  // Valores sin redondear para la página del paciente (qr_video.js)
+  window.valoresInforme = { concentracion: b, volumen: a, total: aa, motilidad: motTotal,
+                            progresiva: bb, vitalidad: vitalidad, morfologia: atVal };
+
   // BAR CHART
   drawBarChart(b, motTotal, atVal, vitalidad);
 

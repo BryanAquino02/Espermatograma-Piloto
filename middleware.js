@@ -76,8 +76,8 @@ export default async function middleware(request) {
   const { pathname } = new URL(request.url);
   const sesion = leerCookie(request, COOKIE_SESION);
 
-  // Ruta del QR: el paciente no tiene cuenta
-  if (pathname === '/api/v') return next();
+  // Rutas del QR: el paciente no tiene cuenta (/api/v es la de los QR ya impresos)
+  if (pathname === '/api/v' || pathname === '/ver.html' || pathname === '/api/ver') return next();
 
   // 1) Envío del formulario de login
   if (pathname === '/login') {
