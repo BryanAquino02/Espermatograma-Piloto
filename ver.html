@@ -36,28 +36,37 @@
   @media (orientation:portrait){
     .completa{ padding:0; }
     .completa .botones{ position:absolute; left:0; right:0; bottom:0; z-index:1; margin:0;
-      padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.45); }
-    .completa .botones button{ background-color:rgba(0,0,0,.35); }
-    .completa .botones button[aria-pressed="true"]{ background-color:rgba(27,37,51,.75); }
+      padding:10px 12px calc(14px + env(safe-area-inset-bottom)); }
     .completa .vista{ top:calc(10px + env(safe-area-inset-top)); right:10px; bottom:auto; }
   }
   @media (orientation:landscape){
     .completa{ flex-direction:row; }
     .completa .cuadro{ min-width:0; }
     .completa #conc{ flex-basis:auto; margin-bottom:6px; }
-    .completa #conc{ width:130px; }
+    .completa #conc{ width:150px; }
+    .completa .botones button{ width:150px; }
     .completa #conc b{ display:block; font-size:30px; line-height:1.1; }
     .completa{ padding:0; }
     .completa .botones{ position:absolute; top:0; bottom:0; right:0; z-index:1; flex-direction:column; flex-wrap:nowrap;
-      justify-content:center; margin:0; padding:8px max(10px, env(safe-area-inset-right)) 8px 10px; background:rgba(0,0,0,.45); }
-    .completa .botones button{ background-color:rgba(0,0,0,.35); }
-    .completa .botones button[aria-pressed="true"]{ background-color:rgba(27,37,51,.75); }
+      justify-content:center; margin:0; padding:8px max(10px, env(safe-area-inset-right)) 8px 10px; }
     .completa .vista{ left:max(10px, env(safe-area-inset-left)); right:auto; bottom:10px; }
   }
   body.sin-scroll{ overflow:hidden; }
-  .sello{ display:none; position:absolute; pointer-events:none; height:18px; width:auto; opacity:.85;
-    top:calc(10px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); filter:drop-shadow(0 0 3px #000); }
+  .sello{ display:none; position:absolute; pointer-events:none; height:22px; width:auto; opacity:.9;
+    top:calc(18px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); filter:drop-shadow(0 0 3px #000); }
   .completa .sello{ display:block; }
+  /* Vidrio esmerilado (estilo iOS) para los controles de pantalla completa */
+  .completa .botones button, .completa .vista button, .completa #conc{
+    background:linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(30,30,36,.28);
+    -webkit-backdrop-filter:blur(16px) saturate(180%); backdrop-filter:blur(16px) saturate(180%);
+    border:1px solid rgba(255,255,255,.28); color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 6px 20px rgba(0,0,0,.35); }
+  .completa .botones button{ border-radius:999px; }
+  .completa .botones button[aria-pressed="true"]{ color:#111; font-weight:600; border-color:rgba(255,255,255,.5);
+    background:linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.36)); }
+  .completa .vista button{ width:38px; min-height:38px; border-radius:50%; }
+  .completa #conc{ border-radius:24px; padding:12px 14px 2px; color:#eee; }
+  .completa #conc b{ color:#fff; }
   #conc{ display:none; flex-basis:100%; text-align:center; font-size:14px; color:var(--suave); }
   #conc b{ font-size:24px; color:var(--texto); }
   .completa #conc:not(:empty){ display:block; }
