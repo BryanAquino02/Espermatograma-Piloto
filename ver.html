@@ -68,6 +68,8 @@
   button{ min-height:44px; padding:0 18px; border:1px solid var(--borde); border-radius:10px; background:transparent; color:var(--texto); font:inherit; cursor:pointer; }
   button[aria-pressed="true"]{ background:var(--activo); border-color:#5b7ba3; }
   button:focus-visible{ outline:2px solid #6ea8ff; outline-offset:2px; }
+  #b-velocidad{ min-width:56px; padding:0 8px; }
+  @media (max-width:430px){ .botones{ gap:6px; } .botones button{ padding:0 12px; } .botones #b-velocidad{ padding:0 6px; min-width:52px; } }
   .nota, #mensaje{ color:var(--suave); font-size:14px; }
   .nota{ margin:18px 0 0; }
 
@@ -138,6 +140,7 @@
       <button type="button" id="b-cajas" aria-pressed="true" hidden>Detectar</button>
       <button type="button" id="b-recorrido" aria-pressed="true" hidden>Rastrear</button>
       <button type="button" id="b-pausa">Pausa</button>
+      <button type="button" id="b-velocidad" aria-label="Velocidad normal">1×</button>
     </div>
     </div>
     <div id="datos">
@@ -224,6 +227,14 @@
   }));
   const reproducir = () => video.play().catch(() => {});   // el ahorro de batería puede impedir el inicio automático
   $('b-pausa').addEventListener('click', () => { video.paused ? reproducir() : video.pause(); });
+  // velocidad: cada toque pasa a la siguiente; las capas siguen al frame que se ve
+  const VELOCIDADES = [1, 0.5, 0.25];
+  $('b-velocidad').addEventListener('click', () => {
+    const v = VELOCIDADES[(VELOCIDADES.indexOf(video.defaultPlaybackRate) + 1) % VELOCIDADES.length];
+    video.defaultPlaybackRate = video.playbackRate = v;
+    $('b-velocidad').textContent = v + '×';
+    $('b-velocidad').setAttribute('aria-label', v === 1 ? 'Velocidad normal' : 'Velocidad reducida, ' + v + '×');
+  });
   const rotulo = () => { $('b-pausa').textContent = video.paused ? 'Reproducir' : 'Pausa'; };
   ['play', 'pause', 'loadeddata'].forEach(e => video.addEventListener(e, rotulo));
   video.addEventListener('loadedmetadata', () => {
