@@ -70,7 +70,9 @@
   fila.appendChild(campo);
   document.querySelector('.patient-names').appendChild(fila);
 
+  // QR del informe impreso; en pantalla ya se ve el de la tarjeta
   const bloque = document.createElement('div');
+  bloque.className = 'qr-informe';
   bloque.style.cssText = 'display:none; margin:12px 0; align-items:center; gap:12px;';
   bloque.innerHTML = '<div></div><span style="font-size:11px;">Escanee para ver el video de la muestra</span>';
   const firma = document.querySelector('.firma-section');
@@ -109,7 +111,7 @@
     '.carga strong{font-size:15px;}.carga span{font-size:12px;color:#c9c9ce;}' +
     '.carga::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 36px 10px rgba(20,20,22,.85);}' +
     '.carga div{z-index:1;}' +
-    '@media print{.carga{display:none;}}';
+    '@media print{.carga{display:none;}}@media screen{.qr-informe{display:none !important;}}';
   document.head.appendChild(estilo);
 
   function animacionCarga() {
