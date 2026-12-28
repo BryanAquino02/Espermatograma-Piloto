@@ -1604,6 +1604,15 @@
   }
 }
 
+/* Logos con el mismo tamaño en las tres hojas del PDF */
+@media print {
+  header.top .print-logo, .page-print-header .print-logo{ height: 44px !important; }
+  header.top .print-iso-badge, .page-print-header .print-iso-badge{
+    height: 44px !important;
+    padding: 0 !important;
+  }
+}
+
 /* Pie de página "pranor.com.pe" en cada hoja del PDF */
 @media print {
   .print-footer{
