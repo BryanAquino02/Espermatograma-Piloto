@@ -52,6 +52,13 @@
     .completa .vista{ left:max(10px, env(safe-area-inset-left)); right:auto; bottom:10px; }
   }
   body.sin-scroll{ overflow:hidden; }
+  /* «Modo cine»: el video proyecta su propia luz por los bordes */
+  .marco{ position:relative; }
+  #luz{ position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none;
+    filter:blur(28px) saturate(2.4) brightness(1.15); transform:scale(1.04); opacity:.75; }
+  .completa .marco{ display:contents; }        /* en pantalla completa no hay bordes que iluminar */
+  .completa #luz, .previa #luz{ display:none; }
+  @media print{ #luz{ display:none; } }
   .sello{ display:none; position:absolute; pointer-events:none; height:22px; width:auto; opacity:.9;
     top:calc(18px + env(safe-area-inset-top)); left:calc(24px + env(safe-area-inset-left)); filter:drop-shadow(0 0 3px #000); }
   .completa .sello{ display:block; }
@@ -140,6 +147,8 @@
   <p id="mensaje" role="status">Cargando…</p>
   <section id="visor" hidden>
     <div id="reproductor">
+    <div class="marco">
+    <canvas id="luz" width="32" height="18" aria-hidden="true"></canvas>
     <div class="cuadro" id="cuadro">
       <div class="contenido" id="contenido">
         <video id="video" muted loop autoplay playsinline disablepictureinpicture></video>
@@ -150,6 +159,7 @@
         <button type="button" id="b-acercar" aria-label="Acercar">+</button>
         <button type="button" id="b-completa" aria-label="Pantalla completa">⛶</button>
       </div>
+    </div>
     </div>
     <div class="botones">
       <div id="conc"></div>
@@ -216,7 +226,17 @@
     });
   }
 
+  // copia diminuta del cuadro actual (video y cajas), que el CSS desenfoca detrás
+  const luz = $('luz').getContext('2d');
+  function iluminar() {
+    if (video.readyState < 2) return;
+    luz.globalAlpha = 0.25;             // se mezcla con la anterior para que cambie suave
+    luz.drawImage(video, 0, 0, 32, 18);
+    luz.drawImage(lienzo, 0, 0, 32, 18);
+  }
+
   function dibujar(segundos) {
+    iluminar();
     ultimo = segundos;
     if (!datos) return;
     const n = Math.max(0, Math.min(Math.floor(segundos * datos.fps + 0.01), datos.frames.length - 1));
