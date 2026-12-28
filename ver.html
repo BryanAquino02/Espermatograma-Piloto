@@ -55,7 +55,7 @@
   /* «Modo cine»: el video proyecta su propia luz por los bordes */
   .marco{ position:relative; }
   #luz{ position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none;
-    filter:blur(28px) saturate(2.4) brightness(1.15); transform:scale(1.04); opacity:.75; }
+    filter:blur(24px) saturate(3) brightness(1.3); transform:scale(1.03); opacity:.85; }
   .completa .marco{ display:contents; }        /* en pantalla completa no hay bordes que iluminar */
   .completa #luz, .previa #luz{ display:none; }
   @media print{ #luz{ display:none; } }
