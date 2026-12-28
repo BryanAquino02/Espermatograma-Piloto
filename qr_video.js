@@ -73,10 +73,12 @@
   // QR del informe impreso; en pantalla ya se ve el de la tarjeta
   const bloque = document.createElement('div');
   bloque.className = 'qr-informe';
-  bloque.style.cssText = 'display:none; margin:12px 0; align-items:center; gap:12px;';
+  // va al costado de la firma, sin ocupar alto: si no, la firma salta a una cuarta hoja
+  bloque.style.cssText = 'display:none; position:absolute; left:0; bottom:44px; width:120px; flex-direction:column; align-items:center; gap:4px; text-align:center;';
   bloque.innerHTML = '<div></div><span style="font-size:11px;">Escanee para ver el video de la muestra</span>';
   const firma = document.querySelector('.firma-section');
-  firma.parentNode.insertBefore(bloque, firma);
+  firma.style.position = 'relative';
+  firma.appendChild(bloque);
 
   const input = document.getElementById('p-video-file');
   const inputCapas = document.getElementById('p-tracks-file');
