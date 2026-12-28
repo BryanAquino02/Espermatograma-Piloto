@@ -1,0 +1,7 @@
+.env*
+.vercel/
+node_modules/
+*.mp4
+*.mov
+tracks*.json
+*.tracks.json

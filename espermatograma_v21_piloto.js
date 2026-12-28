@@ -277,22 +277,46 @@ function drawMotilityPie(prog, noProg, inmov){
   drawStackedBar(svg, slices, 'Completa la motilidad para ver el gráfico');
 }
 
-function drawMorphologyPie(normal, cabeza, pieza, flagelo, inmaduros, otros){
+// Una barra por fila con los mismos porcentajes de la tabla (% del total contado).
+// Un espermatozoide puede tener varios defectos, por eso no se reparten hasta sumar 100 %.
+function drawMorphologyBars(normal, cabeza, pieza, flagelo, otros){
   const svg = document.getElementById('morphology-pie');
-  const values = [normal, cabeza, pieza, flagelo, inmaduros, otros];
-  if(!values.every(isFinite)){
+  const defectos = [cabeza, pieza, flagelo, otros];
+  if(!isFinite(normal) || !defectos.some(isFinite)){
     drawStackedBar(svg, [], 'Completa la morfología para ver el gráfico');
     return;
   }
-  const slices = [
-    { label: 'Normal',    value: Math.max(normal,    0), color: '#1F4E96' },
-    { label: 'Cabeza',    value: Math.max(cabeza,    0), color: '#C0392B' },
-    { label: 'P. Media',  value: Math.max(pieza,     0), color: '#E67E22' },
-    { label: 'Flagelo',   value: Math.max(flagelo,   0), color: '#8E44AD' },
-    { label: 'Inmaduros', value: Math.max(inmaduros, 0), color: '#16A085' },
-    { label: 'Otros',     value: Math.max(otros,     0), color: '#7F8C8D' }
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', '0 0 520 130');
+  function el(tag, attrs, text){
+    const e = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k]));
+    if(text !== undefined) e.textContent = text;
+    svg.appendChild(e);
+  }
+  const REF = 4, X0 = 100, ANCHO = 350, ALTO = 9;
+  const filas = [
+    { label: 'Normales',     value: normal,  color: normal >= REF ? '#2a8fa3' : '#b04a3a' },
+    { label: 'Cabeza',       value: cabeza,  color: '#1F4E96' },
+    { label: 'Pieza media',  value: pieza,   color: '#E67E22' },
+    { label: 'Flagelo',      value: flagelo, color: '#8E44AD' },
+    { label: 'Otras formas', value: otros,   color: '#7F8C8D' }
   ];
-  drawStackedBar(svg, slices, 'Completa la morfología para ver el gráfico', 16);
+  filas.forEach((fila, idx) => {
+    const y = 12 + idx * 21;
+    const v = isFinite(fila.value) ? fila.value : 0;
+    const w = Math.min(Math.max(v, 0), 100) / 100 * ANCHO;
+    el('text', { x: X0 - 8, y: y + 8, 'text-anchor': 'end', 'font-size': '11', fill: '#16213D' }, fila.label);
+    el('rect', { x: X0, y: y, width: ANCHO, height: ALTO, rx: 2, fill: '#EEEFF1' });
+    if(w > 0) el('rect', { x: X0, y: y, width: w, height: ALTO, rx: Math.min(2, w / 2), fill: fila.color });
+    el('text', { x: 505, y: y + 8, 'text-anchor': 'end', 'font-size': '11', 'font-weight': '700', fill: '#16213D' },
+       isFinite(fila.value) ? v.toFixed(1) + ' %' : '—');
+  });
+  const refX = X0 + REF / 100 * ANCHO;
+  el('path', { d: `M${refX - 5},3 L${refX + 5},3 L${refX},11 Z`, fill: '#F5B400' });
+  el('path', { d: `M${X0},118 L${X0 + 8},118 L${X0 + 4},124 Z`, fill: '#F5B400' });
+  el('text', { x: X0 + 12, y: 125, 'font-size': '9', fill: '#6B7280' },
+     'Ref. OMS 4 %. Un espermatozoide puede tener más de un defecto.');
 }
 
 function stepCard(id, delta){
@@ -449,18 +473,10 @@ function computeAll(){
   // MORFOLOGÍA
   // Total contado = espermatozoides normales + espermatozoides anormales.
   // Morfología normal y formas anormales son % de ese total (suman 100 %).
-  // El % de formas anormales se reparte entre cabeza, pieza media, flagelo y
-  // otras formas en proporción a cuántas anomalías de cada tipo se contaron.
-  // Ej.: 20 normales y 80 anormales; anomalías 20 / 30 / 40 (total 90)
-  //      → Normal 20 %, Cabeza 80×20/90 = 17,8 %, Pieza 26,7 %, Flagelo 35,6 %.
   const espAnorm = val('m-esp-anormales');
   const totalEspz = sum([g, espAnorm]);
   const atVal = pct(g, totalEspz);                 // normales / total × 100
   const anormPct = pct(espAnorm, totalEspz);       // anormales / total × 100
-  const anomReparto = sum([h, i, j, l]);           // anomalías que se reparten el % anormal
-  function pctAnom(x){
-    return (isFinite(anormPct) && anomReparto > 0) ? anormPct * (isFinite(x) ? x : 0) / anomReparto : NaN;
-  }
   // Filas del PDF: cada anomalía (e inmaduros) como % directo del total contado
   // Ej.: 20 de cabeza sobre 100 contados → 20 %
   setOut('out-at', atVal, 1, '%');
@@ -469,7 +485,7 @@ function computeAll(){
   setOut('out-anomFlagelo',pct(j, totalEspz), 1, '%');
   setOut('out-otros',      pct(l, totalEspz), 1, '%');
   setOut('out-inmaduros',  pct(k, totalEspz), 1, '%');
-  drawMorphologyPie(atVal, pctAnom(h), pctAnom(i), pctAnom(j), 0, pctAnom(l));
+  drawMorphologyBars(atVal, pct(h, totalEspz), pct(i, totalEspz), pct(j, totalEspz), pct(l, totalEspz));
 
   // & — VITALIDAD: n/p×100
   const vitalidad = nValido ? pct(n, TOTAL_VITALIDAD) : NaN;
@@ -489,6 +505,10 @@ function computeAll(){
   const espAnormales = val('m-esp-anormales');
   setOut('out-tzi', (isFinite(espAnormales) && espAnormales > 0 && [h,i,j].some(v => isFinite(v))) ? sum([h,i,j]) / espAnormales : NaN, 2, '');   // (cabeza + pieza + flagelo) / anormales
   
+  // Valores sin redondear para la página del paciente (qr_video.js)
+  window.valoresInforme = { concentracion: b, volumen: a, total: aa, motilidad: motTotal,
+                            progresiva: bb, vitalidad: vitalidad, morfologia: atVal };
+
   // BAR CHART
   drawBarChart(b, motTotal, atVal, vitalidad);
 
