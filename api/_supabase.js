@@ -12,3 +12,14 @@ export async function supabase(ruta, cuerpo = {}, extra = {}) {
   }
   return { base: `${base}/storage/v1`, datos: await r.json() };
 }
+
+// Los videos y sus enlaces duran 7 días desde que se suben. La fecha la pone Supabase.
+export const PLAZO_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Fecha de subida del video en milisegundos, o null si no se pudo averiguar.
+export async function subido(id) {
+  const res = await supabase(`/object/list/${BUCKET}`, { prefix: '', search: `${id}.mp4`, limit: 1 });
+  const archivo = res && Array.isArray(res.datos) && res.datos.find(a => a.name === `${id}.mp4`);
+  const fecha = archivo ? Date.parse(archivo.created_at) : NaN;
+  return Number.isFinite(fecha) ? fecha : null;
+}

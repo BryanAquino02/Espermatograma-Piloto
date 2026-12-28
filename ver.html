@@ -499,7 +499,7 @@
     ultimaCarga = Date.now();
     try {
       const r = await fetch('/api/ver?id=' + encodeURIComponent(params.get('id') || ''));
-      if (r.status === 404) return mensaje('Este video no está disponible. Consulte con el laboratorio.');
+      if (r.status === 404) return mensaje('Este video no está disponible. Los enlaces duran 7 días. Consulte con el laboratorio.');
       if (!r.ok) throw new Error(r.status);
       const enlaces = await r.json();
       mensaje('');

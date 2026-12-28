@@ -74,8 +74,8 @@
   const bloque = document.createElement('div');
   bloque.className = 'qr-informe';
   // va al costado de la firma, sin ocupar alto: si no, la firma salta a una cuarta hoja
-  bloque.style.cssText = 'display:none; position:absolute; left:0; bottom:44px; width:120px; flex-direction:column; align-items:center; gap:4px; text-align:center;';
-  bloque.innerHTML = '<div></div><span style="font-size:11px;">Escanee para ver el video de la muestra</span>';
+  bloque.style.cssText = 'display:none; position:absolute; left:0; bottom:30px; width:120px; flex-direction:column; align-items:center; gap:4px; text-align:center;';
+  bloque.innerHTML = '<div></div><span style="font-size:11px;">Escanee para ver el video de la muestra. Disponible 7 días.</span>';
   const firma = document.querySelector('.firma-section');
   firma.style.position = 'relative';
   firma.appendChild(bloque);
